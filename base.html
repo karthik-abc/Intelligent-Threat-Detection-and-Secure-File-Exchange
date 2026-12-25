@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Intelligent Threat Detection System{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"> {% block extra_head %}{% endblock %}
+</head>
+
+<body class="{% if auth_page|default(false) %}auth-mode{% endif %}">
+    <div class="app-noise"></div>
+
+    {% if auth_page|default(false) %}
+    <div class="auth-shell">
+        <header class="auth-topbar">
+            <a href="{{ url_for('login') }}" class="brand brand--auth">
+                <span class="brand__icon">🛡</span>
+                <span class="brand__text">
+                    <strong>Intelligent Threat Detection</strong>
+                    <small>Secure File Sharing Control Center</small>
+                </span>
+            </a>
+        </header>
+        <main class="auth-main">
+            {% else %}
+            <div class="app-shell">
+                <aside class="sidebar">
+                    <a href="{{ url_for('dashboard') }}" class="brand">
+                        <span class="brand__icon">🛡</span>
+                        <span class="brand__text">
+                    <strong>Threat Detection</strong>
+                    <small>Security Operations Center</small>
+                </span>
+                    </a>
+
+                    <nav class="nav-menu">
+                        <a href="{{ url_for('dashboard') }}" class="nav-link {% if request.path == '/dashboard' %}active{% endif %}">
+                            <span class="nav-link__icon">📊</span>
+                            <span>Dashboard</span>
+                        </a>
+                        <a href="{{ url_for('upload') }}" class="nav-link {% if request.path == '/upload' %}active{% endif %}">
+                            <span class="nav-link__icon">📁</span>
+                            <span>Upload File</span>
+                        </a>
+                        {% if session.get('user') == 'admin' %}
+                        <a href="{{ url_for('view_logs') }}" class="nav-link {% if request.path == '/logs' %}active{% endif %}">
+                            <span class="nav-link__icon">🛡</span>
+                            <span>Security Logs</span>
+                        </a>
+                        {% else %}
+                        <div class="nav-link nav-link--disabled">
+                            <span class="nav-link__icon">🛡</span>
+                            <span>Security Logs</span>
+                            <small>Admin only</small>
+                        </div>
+                        {% endif %}
+                        <a href="{{ url_for('scan_reports') }}" class="nav-link {% if request.path.startswith('/scan_report') or request.path == '/scan_reports' %}active{% endif %}">
+                            <span class="nav-link__icon">⚠</span>
+                            <span>Scan Reports</span>
+                        </a>
+                        <a href="{{ url_for('logout') }}" class="nav-link">
+                            <span class="nav-link__icon">↩</span>
+                            <span>Logout</span>
+                        </a>
+                    </nav>
+
+                    <div class="sidebar-footer">
+                        <div class="sidebar-footer__label">Signed in as</div>
+                        <div class="sidebar-footer__user">{{ session.get('user', 'Guest') }}</div>
+                    </div>
+                </aside>
+
+                <div class="page-shell">
+                    <header class="topbar">
+                        <div>
+                            <p class="eyebrow">{% block eyebrow %}Security Operations{% endblock %}</p>
+                            <h1 class="page-title">{% block page_title %}Cybersecurity Command Center{% endblock %}</h1>
+                            <p class="page-subtitle">{% block page_subtitle %}Monitor secure file transfers, review scan outcomes, and investigate suspicious activity from one interface.{% endblock %}</p>
+                        </div>
+                        <div class="topbar-actions">
+                            {% block topbar_actions %}{% endblock %}
+                            <div class="user-chip">
+                                <span class="user-chip__dot"></span> {{ session.get('user', 'Guest') }}
+                            </div>
+                        </div>
+                    </header>
+
+                    <main class="content-area">
+                        {% endif %} {% block content %}{% endblock %} {% if auth_page|default(false) %}
+                    </main>
+                </div>
+                {% else %}
+        </main>
+        </div>
+    </div>
+    {% endif %} {% block page_scripts %}{% endblock %}
+</body>
+
+</html>

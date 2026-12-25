@@ -1,0 +1,135 @@
+{% extends "base.html" %} {% block title %}Scan Report | Intelligent Threat Detection System{% endblock %} {% block page_title %}⚠ File Scan Report{% endblock %} {% block page_subtitle %}Detailed scan results for a specific upload, including threat score,
+detected patterns, and final action taken by the system.{% endblock %} {% block topbar_actions %}
+<a href="{{ url_for('scan_reports') }}" class="btn btn-secondary">All Reports</a> {% endblock %} {% block content %} {% set risk_score = (threat_score | default(0)) | int %} {% set normalized_status = (scan_status | default('SAFE')) | lower %}
+
+<section class="report-grid">
+    <article class="panel score-panel">
+        <div class="panel__header">
+            <div>
+                <h2 class="panel__title">Threat Assessment</h2>
+                <p class="panel__subtitle">The system assigns a numerical score based on signatures, suspicious patterns, and encoded content.</p>
+            </div>
+            <span class="status-pill {% if 'threat' in normalized_status %}threat{% else %}safe{% endif %}">{{ scan_status }}</span>
+        </div>
+
+        <div class="score-display">
+            <div>
+                <div class="metric-label">Threat Score</div>
+                <div class="score-display__value {% if 'threat' in normalized_status %}threat{% else %}safe{% endif %}">{{ risk_score }}%</div>
+            </div>
+
+            {% if risk_score
+            <=30 %} <span class="risk-badge low">🟢 LOW RISK</span>
+                {% elif risk_score
+                <=60 %} <span class="risk-badge medium">🟡 MEDIUM RISK</span>
+                    {% else %}
+                    <span class="risk-badge high">🔴 HIGH RISK</span> {% endif %}
+        </div>
+
+        <div class="progress-track progress-track--large">
+            <div class="progress-fill {% if 'threat' in normalized_status %}threat{% else %}safe{% endif %}" data-risk-score="{{ risk_score }}"></div>
+        </div>
+        <div class="progress-meta">
+            <span>0% Low</span>
+            <span>31% Medium</span>
+            <span>61% High</span>
+        </div>
+    </article>
+
+    <article class="panel stack">
+        <div class="panel__header">
+            <div>
+                <h2 class="panel__title">File Information</h2>
+                <p class="panel__subtitle">Core metadata captured at the time of scan and routing.</p>
+            </div>
+        </div>
+
+        <div class="info-grid">
+            <div class="info-card">
+                <div class="info-card__label">Filename</div>
+                <div class="info-card__value">{{ filename }}</div>
+            </div>
+            <div class="info-card">
+                <div class="info-card__label">Uploader</div>
+                <div class="info-card__value">{{ uploader }}</div>
+            </div>
+            <div class="info-card">
+                <div class="info-card__label">Receiver</div>
+                <div class="info-card__value">{{ receiver }}</div>
+            </div>
+            <div class="info-card">
+                <div class="info-card__label">Scan Time</div>
+                <div class="info-card__value">{{ scan_time }}</div>
+            </div>
+        </div>
+    </article>
+</section>
+
+<section class="dual-grid">
+    <article class="panel stack">
+        <div class="panel__header">
+            <div>
+                <h2 class="panel__title">Detected Patterns</h2>
+                <p class="panel__subtitle">Indicators found during content inspection and heuristic scanning.</p>
+            </div>
+        </div>
+
+        {% if detected_patterns %} {% set patterns = detected_patterns.split(', ') %}
+        <div class="pattern-list">
+            {% for pattern in patterns if pattern.strip() %}
+            <div class="pattern-chip {% if 'threat' not in normalized_status %}safe{% endif %}">
+                {% if 'threat' in normalized_status %}⚠{% else %}✓{% endif %} {{ pattern.strip() }}
+            </div>
+            {% else %}
+            <div class="pattern-chip safe">✓ No suspicious patterns detected</div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="pattern-chip safe">✓ No suspicious patterns detected</div>
+        {% endif %}
+    </article>
+
+    <article class="panel stack">
+        <div class="panel__header">
+            <div>
+                <h2 class="panel__title">Scan Result</h2>
+                <p class="panel__subtitle">Final decision produced by the scanning engine before file delivery.</p>
+            </div>
+        </div>
+
+        {% if 'threat' in normalized_status %}
+        <div class="message-banner threat">
+            <div>
+                <strong>Threat blocked</strong> The upload was blocked because the system detected malicious or suspicious indicators that crossed the allowed risk threshold.
+            </div>
+        </div>
+        {% else %}
+        <div class="message-banner safe">
+            <div>
+                <strong>File approved</strong> The file passed the scan, was encrypted, and is available for secure sharing and download.
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="inline-list">
+            <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+            <a href="{{ url_for('upload') }}" class="btn {% if 'threat' in normalized_status %}btn-danger{% else %}btn-primary{% endif %}">
+                {% if 'threat' in normalized_status %}🔄 Try Another File{% else %}📁 Upload Another File{% endif %}
+            </a>
+        </div>
+    </article>
+</section>
+{% endblock %} {% block page_scripts %}
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const scoreBar = document.querySelector("[data-risk-score]");
+        if (!scoreBar) {
+            return;
+        }
+
+        const rawScore = Number(scoreBar.getAttribute("data-risk-score"));
+        const safeScore = Number.isFinite(rawScore) ? Math.max(0, Math.min(100, rawScore)) : 0;
+        scoreBar.style.width = safeScore + "%";
+    });
+</script>
+{% endblock %}

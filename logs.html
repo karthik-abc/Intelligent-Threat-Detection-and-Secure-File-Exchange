@@ -1,0 +1,81 @@
+{% extends "base.html" %} {% block title %}Security Logs | Intelligent Threat Detection System{% endblock %} {% block page_title %}🛡 Security Logs{% endblock %} {% block page_subtitle %}Audit login activity, password recovery attempts, uploads, downloads,
+and security events from the operational log stream.{% endblock %} {% block content %}
+<section class="panel">
+    <div class="panel__header">
+        <div>
+            <h2 class="panel__title">Filter Event Stream</h2>
+            <p class="panel__subtitle">Refine the security log by user, status, and result count.</p>
+        </div>
+    </div>
+
+    <form method="get" action="{{ url_for('view_logs') }}" class="filter-grid">
+        <div class="field-group">
+            <label class="field-label" for="user-filter">User</label>
+            <input class="input" id="user-filter" type="text" name="user" value="{{ search_user }}" placeholder="Search username">
+        </div>
+
+        <div class="field-group">
+            <label class="field-label" for="status-filter">Status</label>
+            <select class="select" id="status-filter" name="status">
+                <option value="">All Statuses</option>
+                <option value="SAFE" {% if search_status == 'SAFE' %}selected{% endif %}>SAFE</option>
+                <option value="Threat" {% if search_status == 'Threat' %}selected{% endif %}>Threat</option>
+            </select>
+        </div>
+
+        <div class="field-group">
+            <label class="field-label" for="limit-filter">Limit</label>
+            <input class="input" id="limit-filter" type="number" name="limit" value="{{ limit }}" min="10" max="1000">
+        </div>
+
+        <div class="field-group">
+            <label class="field-label">Quick Reset</label>
+            <a class="btn btn-secondary" href="{{ url_for('view_logs') }}">Clear Filters</a>
+        </div>
+
+        <button class="btn btn-primary" type="submit">Apply Filters</button>
+    </form>
+</section>
+
+<section class="panel">
+    <div class="panel__header">
+        <div>
+            <h2 class="panel__title">Log Events</h2>
+            <p class="panel__subtitle">Ordered by latest timestamp so active threats surface first.</p>
+        </div>
+    </div>
+
+    {% if logs %}
+    <div class="table-shell">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Time</th>
+                    <th>User</th>
+                    <th>Action</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %} {% set normalized_status = log[3]|lower %}
+                <tr>
+                    <td>{{ log[4] }}</td>
+                    <td>{{ log[1] }}</td>
+                    <td>{{ log[2] }}</td>
+                    <td>
+                        <span class="status-pill {% if 'threat' in normalized_status %}threat{% elif 'warning' in normalized_status %}warning{% else %}safe{% endif %}">
+                            {{ log[3] }}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        No security logs matched the current filters.
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

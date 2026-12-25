@@ -1,0 +1,35 @@
+{% extends "base.html" %} {% set auth_page = true %} {% block title %}Verify Security Answer | Intelligent Threat Detection System{% endblock %} {% block content %}
+<section class="auth-card">
+    <div class="auth-card__header">
+        <p class="eyebrow">Identity Verification</p>
+        <h1 class="auth-card__title">🛡 Verify Security Answer</h1>
+        <p class="auth-card__subtitle">Answer the registered recovery question correctly to unlock password reset access.</p>
+    </div>
+
+    <div class="auth-helper info">
+        <strong>Security Question</strong><br> {{ security_question }}
+    </div>
+
+    {% if error %}
+    <div class="alert error">{{ error }}</div>
+    {% endif %}
+
+    <form method="post" class="form-stack">
+        <div class="field-group">
+            <label class="field-label" for="security_answer">Your Answer</label>
+            <input class="input" id="security_answer" type="text" name="security_answer" placeholder="Type your answer" required autofocus>
+        </div>
+
+        <button class="btn btn-primary btn-block" type="submit">Verify Answer</button>
+    </form>
+
+    <div class="auth-helper {% if attempts >= 2 %}error{% else %}info{% endif %}">
+        Attempts remaining: {{ 3 - attempts }}
+    </div>
+
+    <div class="auth-link-grid">
+        <span class="muted-note">Need to start again?</span>
+        <a class="link-inline" href="{{ url_for('forgot_password') }}">Restart recovery</a>
+    </div>
+</section>
+{% endblock %}

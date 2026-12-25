@@ -1,0 +1,57 @@
+{% extends "base.html" %} {% block title %}Scan Reports | Intelligent Threat Detection System{% endblock %} {% block page_title %}⚠ Scan Reports{% endblock %} {% block page_subtitle %}Review historical scan outcomes, trace senders and receivers, and drill
+into individual report details.{% endblock %} {% block topbar_actions %}
+<a href="{{ url_for('upload') }}" class="btn btn-primary">📁 New Upload</a> {% endblock %} {% block content %}
+<section class="panel">
+    <div class="panel__header">
+        <div>
+            <h2 class="panel__title">Report Archive</h2>
+            <p class="panel__subtitle">Every completed file scan is listed here with risk score and final scan status.</p>
+        </div>
+    </div>
+
+    {% if reports %}
+    <div class="table-shell">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>File</th>
+                    <th>Sender</th>
+                    <th>Receiver</th>
+                    <th>Scan Time</th>
+                    <th>Threat Score</th>
+                    <th>Status</th>
+                    <th>Open</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for report in reports %} {% set report_status = report[6]|lower %}
+                <tr>
+                    <td>
+                        <strong>{{ report[1] }}</strong>
+                        <br>
+                        <small>Report #{{ report[0] }}</small>
+                    </td>
+                    <td>{{ report[2] }}</td>
+                    <td>{{ report[3] }}</td>
+                    <td>{{ report[4] or 'N/A' }}</td>
+                    <td>{{ report[5] }}%</td>
+                    <td>
+                        <span class="status-pill {% if 'threat' in report_status %}threat{% else %}safe{% endif %}">
+                            {{ report[6] }}
+                        </span>
+                    </td>
+                    <td>
+                        <a href="{{ url_for('scan_report', file_id=report[0]) }}" class="btn btn-secondary">View</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        No scan reports available yet. Upload a file to generate the first report.
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

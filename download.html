@@ -1,0 +1,40 @@
+{% extends "base.html" %} {% block title %}Download Files | Intelligent Threat Detection System{% endblock %} {% block page_title %}📁 Secure Downloads{% endblock %} {% block page_subtitle %}Access files that were scanned, cleared, and encrypted for secure
+delivery to your account.{% endblock %} {% block content %}
+<section class="panel">
+    <div class="panel__header">
+        <div>
+            <h2 class="panel__title">Available Files</h2>
+            <p class="panel__subtitle">Only files with SAFE scan status are available for download.</p>
+        </div>
+    </div>
+
+    {% if files %}
+    <div class="table-shell">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>File</th>
+                    <th>Sender</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for file in files %}
+                <tr>
+                    <td>{{ file[1] }}</td>
+                    <td>{{ file[2] }}</td>
+                    <td>
+                        <a href="{{ url_for('download_file', file_id=file[0]) }}" class="btn btn-safe">⬇ Download</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        No safe files are currently available for download.
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

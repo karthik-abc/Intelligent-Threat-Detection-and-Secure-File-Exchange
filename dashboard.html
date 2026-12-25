@@ -1,0 +1,124 @@
+{% extends "base.html" %} {% block title %}Dashboard | Intelligent Threat Detection System{% endblock %} {% block page_title %}📊 Security Dashboard{% endblock %} {% block page_subtitle %}Track scan activity, monitor safe transfers, and investigate blocked
+threats from one cybersecurity-focused control surface.{% endblock %} {% block topbar_actions %}
+<a href="{{ url_for('download_list') }}" class="btn btn-secondary">📁 Download Files</a>
+<a href="{{ url_for('upload') }}" class="btn btn-primary">⬆ Upload File</a> {% endblock %} {% block content %}
+<section class="hero-grid">
+    <article class="panel hero-copy">
+        <span class="status-pill {% if is_admin %}warning{% else %}safe{% endif %}">
+            {% if is_admin %}Admin Monitoring Enabled{% else %}User Workspace Active{% endif %}
+        </span>
+        <h2>Welcome back, {{ user }}</h2>
+        <p>The Intelligent Threat Detection System continuously scans uploaded files, scores their risk, and records every action for secure file sharing.</p>
+        <div class="inline-list">
+            <a href="{{ url_for('scan_reports') }}" class="btn btn-secondary">⚠ Review Reports</a>
+            <a href="{{ url_for('upload') }}" class="btn btn-primary">📁 Start New Scan</a>
+        </div>
+    </article>
+
+    <article class="panel hero-stack">
+        <div class="panel__header">
+            <div>
+                <h2 class="panel__title">Quick Actions</h2>
+                <p class="panel__subtitle">Jump directly into the most common security workflows.</p>
+            </div>
+        </div>
+        <div class="quick-actions">
+            <a href="{{ url_for('upload') }}" class="quick-link">
+                <strong>📁 Upload and Scan</strong>
+                <span>Submit a file, score the risk level, and encrypt safe content.</span>
+            </a>
+            <a href="{{ url_for('download_list') }}" class="quick-link">
+                <strong>⬇ Secure Downloads</strong>
+                <span>Access files shared with you after they pass the scanning pipeline.</span>
+            </a>
+            <a href="{{ url_for('scan_reports') }}" class="quick-link">
+                <strong>⚠ Scan Archive</strong>
+                <span>Open past reports to investigate flagged patterns and threat scores.</span>
+            </a>
+            {% if is_admin %}
+            <a href="{{ url_for('view_logs') }}" class="quick-link">
+                <strong>🛡 Security Logs</strong>
+                <span>Inspect system events, failed logins, and incident history.</span>
+            </a>
+            {% endif %}
+        </div>
+    </article>
+</section>
+
+<section class="stat-grid">
+    <article class="stat-card">
+        <div class="stat-card__icon">📁</div>
+        <div class="stat-card__label">Total Files Scanned</div>
+        <div class="stat-card__value">{{ total_files }}</div>
+        <div class="stat-card__meta">All uploads that have completed the scan pipeline.</div>
+    </article>
+    <article class="stat-card">
+        <div class="stat-card__icon">✅</div>
+        <div class="stat-card__label">Safe Files</div>
+        <div class="stat-card__value">{{ safe_files }}</div>
+        <div class="stat-card__meta">Files cleared for encrypted sharing and secure download.</div>
+    </article>
+    <article class="stat-card">
+        <div class="stat-card__icon">⚠</div>
+        <div class="stat-card__label">Threats Detected</div>
+        <div class="stat-card__value">{{ threats_detected }}</div>
+        <div class="stat-card__meta">Reports with high threat scores or blocked signatures.</div>
+    </article>
+    <article class="stat-card">
+        <div class="stat-card__icon">⛔</div>
+        <div class="stat-card__label">Blocked Files</div>
+        <div class="stat-card__value">{{ blocked_files }}</div>
+        <div class="stat-card__meta">Uploads blocked from sharing because of threat status.</div>
+    </article>
+</section>
+
+<section class="panel">
+    <div class="panel__header">
+        <div>
+            <h2 class="panel__title">Recent Scan Activity</h2>
+            <p class="panel__subtitle">Latest reports generated for your workspace{% if is_admin %} and the full platform{% endif %}.</p>
+        </div>
+    </div>
+
+    {% if recent_reports %}
+    <div class="table-shell">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>File</th>
+                    <th>Sender</th>
+                    <th>Receiver</th>
+                    <th>Scan Time</th>
+                    <th>Threat Score</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for report in recent_reports %} {% set report_status = report[6]|lower %}
+                <tr>
+                    <td>
+                        <strong><a class="link-inline" href="{{ url_for('scan_report', file_id=report[0]) }}">{{ report[1] }}</a></strong>
+                        <br>
+                        <small>Report #{{ report[0] }}</small>
+                    </td>
+                    <td>{{ report[2] }}</td>
+                    <td>{{ report[3] }}</td>
+                    <td>{{ report[4] or 'N/A' }}</td>
+                    <td>{{ report[5] }}%</td>
+                    <td>
+                        <span class="status-pill {% if 'threat' in report_status %}threat{% else %}safe{% endif %}">
+                            {{ report[6] }}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        No scans have been recorded yet. Upload a file to start building security activity on the dashboard.
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "base.html" %} {% set auth_page = true %} {% block title %}Register | Intelligent Threat Detection System{% endblock %} {% block content %}
+<section class="auth-card">
+    <div class="auth-card__header">
+        <p class="eyebrow">Account Provisioning</p>
+        <h1 class="auth-card__title">🛡 Create Account</h1>
+        <p class="auth-card__subtitle">Register a secure user profile with a recovery question to access protected file sharing and scan reporting.</p>
+    </div>
+
+    <form method="post" class="form-stack">
+        <div class="field-group">
+            <label class="field-label" for="username">Username</label>
+            <input class="input" id="username" type="text" name="username" placeholder="Choose a username" required autofocus>
+        </div>
+
+        <div class="field-group">
+            <label class="field-label" for="password">Password</label>
+            <input class="input" id="password" type="password" name="password" placeholder="Create a strong password" required>
+        </div>
+
+        <div class="field-group">
+            <label class="field-label" for="security_question">Security Question</label>
+            <select class="select" id="security_question" name="security_question" required>
+                <option value="">Select a security question</option>
+                {% for question in security_questions %}
+                <option value="{{ question }}">{{ question }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="field-group">
+            <label class="field-label" for="security_answer">Security Answer</label>
+            <input class="input" id="security_answer" type="text" name="security_answer" placeholder="Enter your recovery answer" required>
+            <span class="helper-text">This answer is used only for password recovery verification.</span>
+        </div>
+
+        <button class="btn btn-primary btn-block" type="submit">🛡 Register</button>
+    </form>
+
+    <div class="auth-link-grid">
+        <span class="muted-note">Already registered?</span>
+        <a class="link-inline" href="{{ url_for('login') }}">Return to login</a>
+    </div>
+</section>
+{% endblock %}
